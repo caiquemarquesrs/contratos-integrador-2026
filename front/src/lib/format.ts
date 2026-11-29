@@ -28,9 +28,16 @@ export function formatBRL(value: number | null | undefined): string {
   return BRL_FORMATTER.format(value);
 }
 
+/** Data sem hora ("2026-11-28") é data de calendário: parseia no fuso local, não em UTC. */
+function parseDataLocal(value: string | Date): Date {
+  if (value instanceof Date) return value;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(value);
+}
+
 export function formatDate(value: string | Date | null | undefined): string {
   if (!value) return "—";
-  const date = value instanceof Date ? value : new Date(value);
+  const date = parseDataLocal(value);
   if (Number.isNaN(date.getTime())) return "—";
   return DATE_FORMATTER.format(date);
 }

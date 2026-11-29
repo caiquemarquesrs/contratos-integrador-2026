@@ -44,13 +44,21 @@ const REAJUSTE_OPTIONS_REAL = REAJUSTE_OPTIONS.filter((o) =>
   ["IPCA", "IGPM", "INPC", "NAO_HA"].includes(o.value),
 );
 
+/** Data de hoje no fuso local, no formato AAAA-MM-DD (toISOString usaria UTC). */
+function dataDeHojeLocal(): string {
+  const d = new Date();
+  const mes = String(d.getMonth() + 1).padStart(2, "0");
+  const dia = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${mes}-${dia}`;
+}
+
 function emptyForm(): FormState {
   return {
     numero: "",
     clienteId: "",
     valor: 0,
     mrr: undefined,
-    dataInicio: new Date().toISOString().slice(0, 10),
+    dataInicio: dataDeHojeLocal(),
     vigenciaMeses: undefined,
     renovacao: "AUTOMATICA",
     reajuste: "IPCA",
@@ -101,7 +109,8 @@ export function ContratoForm({ initial, onSubmit, onCancel, submitting }: Contra
     return {
       numero: initial.numero,
       clienteId: initial.clienteId,
-      valor: initial.valor ?? 0,
+      // Real: a API devolve valorMensal; "valor" só existe no mock.
+      valor: initial.valorMensal ?? initial.valor ?? 0,
       mrr: initial.mrr,
       dataInicio: initial.dataInicio.slice(0, 10),
       vigenciaMeses: initial.vigenciaMeses,
@@ -291,19 +300,21 @@ export function ContratoForm({ initial, onSubmit, onCancel, submitting }: Contra
         <div className="md:col-span-2 space-y-2">
           {form.servicos.map((s, i) => (
             <div key={i} className="flex gap-2">
-              <Input
-                value={s.nome}
-                onChange={(e) => updServico(i, "nome", e.target.value)}
-                placeholder="Nome do serviço"
-                className="flex-1"
-              />
-              <Input
-                value={s.valor}
-                onChange={(e) => updServico(i, "valor", e.target.value)}
-                placeholder="Valor (R$)"
-                type="number"
-                className="w-32"
-              />
+              <div className="min-w-0 flex-1">
+                <Input
+                  value={s.nome}
+                  onChange={(e) => updServico(i, "nome", e.target.value)}
+                  placeholder="Nome do serviço"
+                />
+              </div>
+              <div className="w-32 shrink-0">
+                <Input
+                  value={s.valor}
+                  onChange={(e) => updServico(i, "valor", e.target.value)}
+                  placeholder="Valor (R$)"
+                  type="number"
+                />
+              </div>
               <Button
                 type="button"
                 variant="outline"
@@ -322,7 +333,7 @@ export function ContratoForm({ initial, onSubmit, onCancel, submitting }: Contra
             <p className="text-sm text-red-600">{fieldErr("servicos")}</p>
           )}
         </div>
-        <FormField label="Valor total (R$)" required error={fieldErr("valor")}>
+        <FormField label={API_MODE === "real" ? "Valor mensal (R$)" : "Valor total (R$)"} required error={fieldErr("valor")}>
           <Input
             type="number"
             value={form.valor}
@@ -426,7 +437,7 @@ export function ContratoForm({ initial, onSubmit, onCancel, submitting }: Contra
         <Button
           onClick={handleSubmit}
           loading={submitting}
-          disabled={submitting || (isEdit && API_MODE === "real") || (!isEdit && !recaptchaToken)}
+          disabled={submitting || (!isEdit && !recaptchaToken)}
         >
           {isEdit ? "Salvar alterações" : "Criar contrato"}
         </Button>

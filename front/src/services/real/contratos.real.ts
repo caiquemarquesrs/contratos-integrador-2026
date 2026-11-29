@@ -99,15 +99,6 @@ function fromApi(contract: ApiContrato): Contrato {
   };
 }
 
-function incompatibilidadeDeGravacao(): never {
-  throw {
-    code: "INTEGRATION_CONTRACT_MISMATCH",
-    message:
-      "A edição real está bloqueada: a API exige responsávelId UUID e quantidade dos serviços, " +
-      "enquanto a tela mantém responsável textual e serviços sem quantidade. Alinhe os campos " +
-      "com o grupo responsável antes de gravar.",
-  };
-}
 
 /** Renovação: a tela usa maiúsculas; a API usa minúsculas, com "sem_renovacao". */
 const RENOVACAO_PARA_API = {
@@ -128,9 +119,9 @@ const RENOVACAO_PARA_API = {
  * - número e status não são enviados: a API gera o número e começa em RASCUNHO.
  * Os valores não são arredondados: a API rejeita mais de 2 casas com PRECISAO_EXCEDIDA.
  */
-function corpoDoNovoContrato(input: ContratoCreateInput) {
+/** Campos comuns ao cadastro e à edição (schemas NovoContrato e EdicaoContrato). */
+function camposDoContrato(input: ContratoCreateInput, responsavelId: string) {
   return {
-    empresaId: input.clienteId,
     modeloId: input.modeloId ?? null,
     servicosContratados: input.servicos
       .filter((servico) => servico.nome.trim())
@@ -148,7 +139,14 @@ function corpoDoNovoContrato(input: ContratoCreateInput) {
     reajusteAnualPercentual: input.reajusteAnualPercentual ?? null,
     indiceReajuste: reajusteParaApi(input.reajuste),
     avisoPrevioDias: input.avisoPrevioDias ?? 0,
-    responsavelId: idDoUsuarioAtual(),
+    responsavelId,
+  };
+}
+
+function corpoDoNovoContrato(input: ContratoCreateInput) {
+  return {
+    ...camposDoContrato(input, idDoUsuarioAtual()),
+    empresaId: input.clienteId,
     origem: "contratos",
     origemModuloId: `form-novo-contrato-${crypto.randomUUID()}`,
   };
@@ -208,8 +206,19 @@ export const contratosReal: ContratosService = {
     );
     return fromApi(contrato);
   },
-  atualizar(_id, _input) {
-    return incompatibilidadeDeGravacao();
+  async atualizar(id, input) {
+    // A API exige o corpo completo: mescla o que veio da tela com o contrato atual.
+    const path = `/contratos/contratos/${encodeURIComponent(id)}`;
+    const atual = fromApi(await http.get<ApiContrato>(path));
+    if (!atual.responsavelId) {
+      throw {
+        code: "RESPONSAVEL_AUSENTE",
+        message: "O contrato não tem responsável registrado; a edição foi cancelada sem gravar nada.",
+      };
+    }
+    const completo = { ...atual, ...input } as ContratoCreateInput;
+    const contrato = await http.put<ApiContrato>(path, camposDoContrato(completo, atual.responsavelId));
+    return fromApi(contrato);
   },
   async alterarStatus(id, input) {
     const path = `/contratos/contratos/${encodeURIComponent(id)}`;

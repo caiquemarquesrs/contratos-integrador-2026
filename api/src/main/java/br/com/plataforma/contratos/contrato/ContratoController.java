@@ -108,8 +108,15 @@ public class ContratoController {
     @PreAuthorize("hasAuthority('contratos.contrato.ver')")
     public Resposta<Pagina<HistoricoDto>> historico(@PathVariable UUID id,
                                                     @RequestParam(defaultValue = "0") int pagina,
-                                                    @RequestParam(defaultValue = "20") int tamanho) {
-        return Resposta.ok(servico.historico(id, Math.max(pagina, 0), Math.clamp(tamanho, 1, 100)));
+                                                    @RequestParam(defaultValue = "20") int tamanho,
+                                                    @AuthenticationPrincipal Jwt jwt) {
+        Pagina<HistoricoDto> p = servico.historico(id, Math.max(pagina, 0), Math.clamp(tamanho, 1, 100));
+        Map<UUID, Optional<String>> nomes = new HashMap<>();
+        List<HistoricoDto> itens = p.itens().stream()
+                .map(h -> h.comUsuarioNome(
+                        nomes.computeIfAbsent(h.usuarioId(), uid -> nomeDo(uid, jwt)).orElse(null)))
+                .toList();
+        return Resposta.ok(new Pagina<>(itens, p.pagina(), p.tamanho(), p.total()));
     }
 
     @PostMapping("/{id}/aprovar")

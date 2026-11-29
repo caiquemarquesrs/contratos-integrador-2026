@@ -223,11 +223,6 @@ export function ContratoForm({ initial, onSubmit, onCancel, submitting }: Contra
 
   return (
     <div className="space-y-2">
-      {API_MODE === "real" && isEdit && (
-        <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
-          A edição ainda não está habilitada no modo real. Nenhum dado será gravado.
-        </div>
-      )}
       <FormSection number={1} title="Identificação">
         <FormField
           label="Número do contrato"
@@ -244,7 +239,7 @@ export function ContratoForm({ initial, onSubmit, onCancel, submitting }: Contra
         </FormField>
         <FormField
           label="Status"
-          hint={API_MODE === "real" && !isEdit ? "Novos contratos começam em Rascunho." : undefined}
+          hint={API_MODE === "real" && !isEdit ? "Novos contratos começam em Em Aprovação." : undefined}
         >
           <Select
             value={form.status}

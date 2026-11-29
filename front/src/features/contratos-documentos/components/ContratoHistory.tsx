@@ -64,9 +64,7 @@ export function ContratoHistory({ contratoId }: ContratoHistoryProps) {
               </p>
             )}
             <p className="mt-1 text-xs text-gray-400">
-              {e.usuarioId
-                ? `ID do usuário: ${e.usuarioId}`
-                : e.usuario} · {formatDateTime(e.dataHora)}
+              {e.usuario || "Usuário sem nome disponível"} · {formatDateTime(e.dataHora)}
             </p>
           </div>
         </li>

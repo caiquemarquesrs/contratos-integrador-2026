@@ -205,7 +205,7 @@ export function ContratoDetailPanel({ contrato, onClose, onUpdated }: ContratoDe
               <DetailField label="Cliente" value={current.clienteNome} />
               <DetailField
                 label="Responsável"
-                value={API_MODE === "real" ? "Nome não retornado pela API" : current.responsavel || "—"}
+                value={current.responsavel || (API_MODE === "real" ? "Nome indisponível" : "—")}
               />
               <DetailField label="Status">
                 <ContratoStatusBadge status={current.status} />

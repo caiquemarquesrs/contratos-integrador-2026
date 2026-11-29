@@ -63,7 +63,7 @@ export function ContratosTable({ items, onSelect }: ContratosTableProps) {
                   <ContratoStatusBadge status={c.status} />
                 </td>
                 <td className="border-b border-slate-100 px-4 py-3 align-middle text-slate-600">
-                  {API_MODE === "real" ? "—" : c.responsavel || "—"}
+                  {c.responsavel || "—"}
                 </td>
                 <td className="border-b border-slate-100 px-4 py-3 align-middle">
                   <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>

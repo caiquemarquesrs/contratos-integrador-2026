@@ -30,6 +30,7 @@ interface ApiContrato {
   indiceReajuste: string | null;
   avisoPrevioDias: number;
   responsavelId: string;
+  responsavelNome?: string | null;
   status: StatusContrato;
   assinatura: { assinadoEm: string; assinadoPor: string } | null;
   criadoEm: string;
@@ -86,7 +87,7 @@ function fromApi(contract: ApiContrato): Contrato {
     reajusteAnualPercentual: contract.reajusteAnualPercentual ?? undefined,
     indiceReajuste: contract.indiceReajuste ?? undefined,
     avisoPrevioDias: contract.avisoPrevioDias,
-    responsavel: "",
+    responsavel: contract.responsavelNome ?? "",
     responsavelId: contract.responsavelId,
     assinaturaData: contract.assinatura?.assinadoEm,
     assinaturaResponsavel: contract.assinatura?.assinadoPor,

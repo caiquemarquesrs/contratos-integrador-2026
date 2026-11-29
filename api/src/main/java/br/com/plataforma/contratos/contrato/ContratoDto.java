@@ -26,6 +26,7 @@ public record ContratoDto(
         String indiceReajuste,
         int avisoPrevioDias,
         UUID responsavelId,
+        String responsavelNome,     // nunca gravado: vem do identity na resposta; null se indisponível
         String origem,
         String origemModuloId,
         StatusContrato status,
@@ -51,8 +52,15 @@ public record ContratoDto(
                 c.getServicos().stream().map(ServicoDto::de).toList(),
                 c.getValorMensal(), c.getMrr(), c.getDataInicio(), c.getVigenciaMeses(), c.getRenovacao(),
                 c.getReajusteAnualPercentual(), c.getIndiceReajuste(), c.getAvisoPrevioDias(),
-                c.getResponsavelId(), c.getOrigem(), c.getOrigemModuloId(), c.getStatus(),
+                c.getResponsavelId(), null, c.getOrigem(), c.getOrigemModuloId(), c.getStatus(),
                 c.getAssinadoEm() == null ? null : new AssinaturaDto(c.getAssinadoEm(), c.getAssinadoPor()),
                 c.getCriadoEm(), c.getAtualizadoEm());
+    }
+
+    ContratoDto comResponsavelNome(String nome) {
+        return new ContratoDto(id, numero, empresaId, empresaNome, modeloId, servicosContratados,
+                valorMensal, mrr, dataInicio, vigenciaMeses, renovacao, reajusteAnualPercentual,
+                indiceReajuste, avisoPrevioDias, responsavelId, nome, origem, origemModuloId, status,
+                assinatura, criadoEm, atualizadoEm);
     }
 }

@@ -21,7 +21,7 @@ interface ContratoFormProps {
 }
 
 type FormState = Omit<ContratoCreateInput, "servicos"> & {
-  servicos: { nome: string; valor?: string }[];
+  servicos: { nome: string; valor?: string; quantidade?: number }[];
 };
 
 const RENOVACAO_OPTIONS = [
@@ -84,6 +84,7 @@ function toInput(state: FormState): ContratoCreateInput {
         id: `svc_${Date.now()}_${i}`,
         nome: s.nome.trim(),
         valor: s.valor ? Number(s.valor) : undefined,
+        quantidade: s.quantidade,
       })),
     valor: Number(state.valor) || 0,
     mrr: state.mrr !== undefined && state.mrr !== null ? Number(state.mrr) : undefined,
@@ -126,7 +127,7 @@ export function ContratoForm({ initial, onSubmit, onCancel, submitting }: Contra
       status: initial.status,
       servicos:
         initial.servicos.length > 0
-          ? initial.servicos.map((s) => ({ nome: s.nome, valor: s.valor?.toString() ?? "" }))
+          ? initial.servicos.map((s) => ({ nome: s.nome, valor: s.valor?.toString() ?? "", quantidade: s.quantidade }))
           : [{ nome: "", valor: "" }],
     };
   });

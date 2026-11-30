@@ -44,7 +44,8 @@ export interface Cliente {
 export interface ServicoContratado {
   id: string;
   nome: string;
-  valor?: number;
+  valor?: number; // valor total do serviço (quantidade × unitário)
+  quantidade?: number; // preservada da API na edição
 }
 
 // --- Modelo de contrato -----------------------------------------------------

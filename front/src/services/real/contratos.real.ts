@@ -74,6 +74,7 @@ function fromApi(contract: ApiContrato): Contrato {
       id: service.itemCatalogoId ?? `${contract.id}-servico-${index}`,
       nome: service.descricao,
       valor: service.valorTotal,
+      quantidade: service.quantidade,
     })),
     valorMensal: contract.valorMensal,
     mrr: contract.mrr,
@@ -125,12 +126,17 @@ function camposDoContrato(input: ContratoCreateInput, responsavelId: string) {
     modeloId: input.modeloId ?? null,
     servicosContratados: input.servicos
       .filter((servico) => servico.nome.trim())
-      .map((servico) => ({
-        descricao: servico.nome.trim(),
-        quantidade: 1,
-        valorUnitario: servico.valor ?? 0,
-        valorTotal: servico.valor ?? 0,
-      })),
+      .map((servico) => {
+        // A tela mostra o total de cada serviço: a quantidade original é preservada e o unitário é derivado.
+        const quantidade = servico.quantidade && servico.quantidade > 0 ? servico.quantidade : 1;
+        const total = servico.valor ?? 0;
+        return {
+          descricao: servico.nome.trim(),
+          quantidade,
+          valorUnitario: Math.round((total / quantidade) * 100) / 100,
+          valorTotal: total,
+        };
+      }),
     valorMensal: input.valor,
     mrr: input.mrr ?? input.valor,
     dataInicio: input.dataInicio,

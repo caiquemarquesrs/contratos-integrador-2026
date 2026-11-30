@@ -1,6 +1,8 @@
 package br.com.plataforma.contratos.documento;
 
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -21,6 +23,7 @@ public class DocumentoServico {
     private static final int MAXIMO_DO_NOME = 255;
     private static final int MAXIMO_DO_TIPO = 150;
     private static final String TIPO_PADRAO = "application/octet-stream";
+    private static final Pattern EXTENSAO = Pattern.compile("\\.[A-Za-z0-9]{1,10}$");
 
     /** O arquivo pronto para o download: nome, tipo e bytes. */
     public record Arquivo(String nome, String tipo, byte[] conteudo) {
@@ -104,20 +107,39 @@ public class DocumentoServico {
                 .orElseThrow(() -> new NaoEncontradoException("Contrato não encontrado."));
     }
 
-    /** Nome de exibição: o informado; se não veio, o do próprio arquivo, sem pasta. */
+    /**
+     * Nome de exibição: o informado; se não veio, o do próprio arquivo, sem pasta. O nome de exibição
+     * vira o nome do arquivo baixado, então um nome informado sem extensão herda a do arquivo
+     * original ("Contrato assinado" + "scan.pdf" = "Contrato assinado.pdf"); sem isso o download
+     * saía sem extensão e o sistema operacional não sabia com que programa abri-lo.
+     */
     private static String escolherNome(String nomeInformado, String nomeOriginal) {
         if (nomeInformado != null && !nomeInformado.isBlank()) {
             String nome = limpar(nomeInformado);
             if (nome.length() > MAXIMO_DO_NOME) {
                 throw new CampoInvalidoException("nome", "CAMPO_INVALIDO", "O nome pode ter até 255 caracteres.");
             }
-            return nome.isEmpty() ? "documento" : nome;
+            if (nome.isEmpty()) {
+                return "documento";
+            }
+            String extensao = extensaoDe(limpar(soONome(nomeOriginal)));
+            if (extensao.isEmpty() || !extensaoDe(nome).isEmpty()) {
+                return nome;
+            }
+            int espaco = MAXIMO_DO_NOME - extensao.length();
+            return (nome.length() > espaco ? nome.substring(0, espaco) : nome) + extensao;
         }
         String original = limpar(soONome(nomeOriginal));
         if (original.isEmpty()) {
             return "documento";
         }
         return original.length() > MAXIMO_DO_NOME ? original.substring(0, MAXIMO_DO_NOME) : original;
+    }
+
+    /** ".pdf" de "contrato.pdf"; vazio se o nome não termina em ponto seguido de 1 a 10 letras ou dígitos. */
+    private static String extensaoDe(String nome) {
+        Matcher m = EXTENSAO.matcher(nome);
+        return m.find() ? m.group() : "";
     }
 
     /** Alguns navegadores mandam o caminho completo ("C:\pasta\arquivo.pdf"): fica só o nome. */

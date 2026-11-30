@@ -176,15 +176,10 @@ export const contratosReal: ContratosService = {
       pagina: String(filters.page - 1),
       tamanho: String(filters.pageSize),
     });
+    // A API exige ao menos 2 caracteres em "q". Com 1 caractere (o usuário ainda está digitando)
+    // a busca é ignorada e a lista continua como estava, em vez de virar uma tela de erro.
     const search = filters.search?.trim();
-    if (search && search.length < 2) {
-      throw {
-        code: "CAMPO_INVALIDO",
-        message: "A API exige pelo menos 2 caracteres na pesquisa.",
-        fieldErrors: { q: "Informe ao menos 2 caracteres." },
-      };
-    }
-    if (search) params.set("q", search);
+    if (search && search.length >= 2) params.set("q", search);
     if (filters.clienteId) params.set("empresaId", filters.clienteId);
     if (filters.status) params.set("status", filters.status);
     const page = await http.get<ApiPage<ApiContrato>>(

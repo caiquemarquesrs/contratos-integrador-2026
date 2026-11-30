@@ -21,6 +21,7 @@ import { resetDB } from "@/services/mock/db";
 import { setForceErrors, getForceErrors } from "@/services/mock/helpers";
 import { useDebounce } from "@/hooks/useDebounce";
 import { navegar } from "@/plataforma/rotas";
+import { temPermissao } from "@/lib/permissoes";
 import { notificarCasca } from "@/plataforma/sessao";
 import {
   StatusContrato,
@@ -182,9 +183,11 @@ export function ContratosDocumentosPage({ contratoId }: { contratoId?: string })
             <RotateCcw className="h-3 w-3" /> Resetar dados
           </Button>
         )}
-        <Button size="sm" onClick={() => setShowForm(true)}>
-          <Plus className="h-3 w-3" /> Novo Contrato
-        </Button>
+        {temPermissao("contratos.contrato.criar") && (
+          <Button size="sm" onClick={() => setShowForm(true)}>
+            <Plus className="h-3 w-3" /> Novo Contrato
+          </Button>
+        )}
       </PageHeader>
 
       {API_MODE === "mock" && (

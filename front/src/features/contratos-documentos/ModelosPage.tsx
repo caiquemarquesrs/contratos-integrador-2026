@@ -11,6 +11,7 @@ import {
 import { modelos } from "@/services";
 import { formatDate } from "@/lib/format";
 import { getErrorMessage, type ModeloContrato } from "@/types/contratos";
+import { temPermissao } from "@/lib/permissoes";
 
 /** Modelos de contrato (RF-03): listagem, visualização do conteúdo e cadastro. */
 export function ModelosPage() {
@@ -68,9 +69,11 @@ export function ModelosPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-4 p-4 md:p-6">
       <PageHeader title="Modelos de Contrato" description="Modelos usados como base ao cadastrar contratos.">
-        <Button onClick={abrirCadastro}>
-          <Plus className="mr-1.5 h-4 w-4" /> Novo modelo
-        </Button>
+        {temPermissao("contratos.modelo.administrar") && (
+          <Button onClick={abrirCadastro}>
+            <Plus className="mr-1.5 h-4 w-4" /> Novo modelo
+          </Button>
+        )}
       </PageHeader>
 
       {error && <div role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</div>}

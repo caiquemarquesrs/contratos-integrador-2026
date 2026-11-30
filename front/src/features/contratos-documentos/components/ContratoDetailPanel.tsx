@@ -9,6 +9,7 @@ import { contratos, documentos } from "@/services";
 import { API_MODE } from "@/services";
 import { formatBRL, formatDate } from "@/lib/format";
 import { canTransition, getAvailableStatuses, podeEditar } from "@/lib/status";
+import { temPermissao } from "@/lib/permissoes";
 import {
   getErrorMessage,
   StatusContrato,
@@ -163,15 +164,17 @@ export function ContratoDetailPanel({ contrato, onClose, onUpdated }: ContratoDe
           </div>
           <div className="flex items-center gap-2">
             <ContratoStatusBadge status={current.status} />
-            <Button variant="secondary" size="sm" onClick={() => {
-              // O seletor só oferece as transições possíveis: o valor inicial precisa ser uma delas.
-              setNovoStatus(getAvailableStatuses(current.status, API_MODE === "real")[0] ?? current.status);
-              setStatusError("");
-              setShowStatusModal(true);
-            }}>
-              <ArrowRightLeft className="h-3 w-3" /> Alterar Status
-            </Button>
-            {podeEditar(current.status, API_MODE === "real") && (
+            {(temPermissao("contratos.contrato.aprovar") || temPermissao("contratos.contrato.assinar")) && (
+              <Button variant="secondary" size="sm" onClick={() => {
+                // O seletor só oferece as transições possíveis: o valor inicial precisa ser uma delas.
+                setNovoStatus(getAvailableStatuses(current.status, API_MODE === "real")[0] ?? current.status);
+                setStatusError("");
+                setShowStatusModal(true);
+              }}>
+                <ArrowRightLeft className="h-3 w-3" /> Alterar Status
+              </Button>
+            )}
+            {podeEditar(current.status, API_MODE === "real") && temPermissao("contratos.contrato.editar") && (
               <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
                 <Pencil className="h-3 w-3" /> Editar
               </Button>
@@ -270,9 +273,11 @@ export function ContratoDetailPanel({ contrato, onClose, onUpdated }: ContratoDe
         {tab === "documentos" && (
           <div>
             <div className="mb-4 flex justify-end">
-              <Button size="sm" onClick={() => setShowDocForm(true)}>
-                <Plus className="h-3 w-3" /> Adicionar documento
-              </Button>
+              {temPermissao("contratos.documento.criar") && (
+                <Button size="sm" onClick={() => setShowDocForm(true)}>
+                  <Plus className="h-3 w-3" /> Adicionar documento
+                </Button>
+              )}
             </div>
             {docsError ? (
               <p className="text-sm text-red-600">{docsError}</p>
@@ -302,17 +307,19 @@ export function ContratoDetailPanel({ contrato, onClose, onUpdated }: ContratoDe
                       >
                         <Download className="h-4 w-4" />
                       </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        aria-label="Excluir documento"
-                        onClick={() => {
-                          setDocumentError("");
-                          setConfirmDelete(d.id);
-                        }}
-                      >
-                        <Trash2 className="h-4 w-4 text-red-500" />
-                      </Button>
+                      {temPermissao("contratos.documento.excluir") && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          aria-label="Excluir documento"
+                          onClick={() => {
+                            setDocumentError("");
+                            setConfirmDelete(d.id);
+                          }}
+                        >
+                          <Trash2 className="h-4 w-4 text-red-500" />
+                        </Button>
+                      )}
                     </div>
                   </li>
                 ))}

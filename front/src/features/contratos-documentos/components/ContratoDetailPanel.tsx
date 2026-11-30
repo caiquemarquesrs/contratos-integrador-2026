@@ -45,7 +45,8 @@ export function ContratoDetailPanel({ contrato, onClose, onUpdated }: ContratoDe
   const [downloadError, setDownloadError] = useState("");
 
   useEffect(() => {
-    if (tab === "documentos") {
+    // Carrega sempre: o contador "Documentos (n)" aparece antes de abrir a aba.
+    {
       let active = true;
       setDocsLoading(true);
       setDocsError("");

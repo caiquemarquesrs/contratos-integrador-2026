@@ -44,8 +44,15 @@ export interface HistoricoService {
   listarPorContrato(contratoId: string): Promise<HistoricoEvento[]>;
 }
 
+export interface NovoModeloInput {
+  nome: string;
+  descricao?: string;
+  conteudo: string;
+}
+
 export interface ModelosService {
   listar(): Promise<ModeloContrato[]>;
+  criar(input: NovoModeloInput): Promise<ModeloContrato>;
 }
 
 export interface Services {

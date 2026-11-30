@@ -52,6 +52,8 @@ export interface ModeloContrato {
   id: string;
   nome: string;
   descricao?: string;
+  conteudo?: string;
+  criadoEm?: string;
 }
 
 // --- Documento --------------------------------------------------------------

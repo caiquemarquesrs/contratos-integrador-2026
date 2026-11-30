@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import { AlertCircle, FileText } from "lucide-react";
 import { ContratosDocumentosPage } from "@/features/contratos-documentos/ContratosDocumentosPage";
+import { ModelosPage } from "@/features/contratos-documentos/ModelosPage";
 import { Button } from "@/components/ui";
 import { API_MODE } from "@/services";
 import { entrarComUsuarioDeTeste } from "@/plataforma/api";
@@ -32,10 +33,13 @@ function Rotas() {
   if (partes[0] === "contratos" && partes.length <= 2) {
     return <ContratosDocumentosPage contratoId={partes[1] ? decodeURIComponent(partes[1]) : undefined} />;
   }
-  if (partes.length === 1 && (partes[0] === "modelos" || partes[0] === "documentos")) {
+  if (partes.length === 1 && partes[0] === "modelos") {
+    return <ModelosPage />;
+  }
+  if (partes.length === 1 && partes[0] === "documentos") {
     return (
       <Aviso
-        titulo={partes[0] === "modelos" ? "Modelos de Contrato" : "Documentos"}
+        titulo="Documentos"
         texto="Esta seção ainda não tem tela própria neste módulo. Os documentos de cada contrato ficam nos detalhes do contrato."
       />
     );

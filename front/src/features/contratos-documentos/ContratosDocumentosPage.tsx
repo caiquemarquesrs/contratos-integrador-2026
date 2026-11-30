@@ -226,6 +226,9 @@ export function ContratosDocumentosPage({ contratoId }: { contratoId?: string })
             }}
             placeholder="Buscar por número ou cliente..."
           />
+          {search.trim().length === 1 && (
+            <p className="mt-1 text-xs text-texto-3">Digite ao menos 2 caracteres para buscar.</p>
+          )}
         </div>
         <Select
           value={clienteFiltro}

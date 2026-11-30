@@ -251,12 +251,19 @@ export function ContratoForm({ initial, onSubmit, onCancel, submitting }: Contra
         </FormField>
         <FormField
           label="Status"
-          hint={API_MODE === "real" && !isEdit ? "Novos contratos começam em Em Aprovação." : undefined}
+          hint={
+            API_MODE === "real"
+              ? isEdit
+                ? "Para mudar o status, use “Alterar Status” no detalhe do contrato."
+                : "Novos contratos começam em Em Aprovação."
+              : undefined
+          }
         >
+          {/* A API não altera status pelo PUT: no modo real ele só muda por aprovar/assinar. */}
           <Select
             value={form.status}
             onChange={(e) => upd("status", e.target.value as StatusContrato)}
-            disabled={API_MODE === "real" && !isEdit}
+            disabled={API_MODE === "real"}
           >
             {Object.values(StatusContrato).map((s) => (
               <option key={s} value={s}>{STATUS_LABELS[s]}</option>
@@ -271,16 +278,30 @@ export function ContratoForm({ initial, onSubmit, onCancel, submitting }: Contra
               upd("clienteId", c?.id ?? "");
             }}
             required
+            // A edição (EdicaoContrato) não aceita empresaId: o cliente não muda depois de criado.
+            disabled={API_MODE === "real" && isEdit}
           />
         </FormField>
         <FormField
           label="Responsável"
           required={API_MODE === "mock"}
           error={fieldErr("responsavel")}
-          hint={API_MODE === "real" ? "Registrado como o usuário logado." : undefined}
+          hint={
+            API_MODE === "real"
+              ? isEdit
+                ? "O responsável não muda na edição."
+                : "Registrado como o usuário logado."
+              : undefined
+          }
         >
           <Input
-            value={API_MODE === "real" ? "Usuário logado" : form.responsavel}
+            value={
+              API_MODE === "real"
+                ? isEdit
+                  ? form.responsavel || "Responsável atual"
+                  : "Usuário logado"
+                : form.responsavel
+            }
             onChange={(e) => upd("responsavel", e.target.value)}
             placeholder="Nome do responsável"
             disabled={API_MODE === "real"}
@@ -337,10 +358,15 @@ export function ContratoForm({ initial, onSubmit, onCancel, submitting }: Contra
           )}
         </div>
         <FormField label={API_MODE === "real" ? "Valor mensal (R$)" : "Valor total (R$)"} required error={fieldErr("valor")}>
+          {/*
+            Enquanto se digita "1500." o input numérico informa "" ao React. Converter "" em 0 e
+            devolver 0 ao campo apagava o que já tinha sido digitado (1500.50 virava 50). Com o
+            campo vazio representado como "", o navegador mantém o texto parcial, como no MRR.
+          */}
           <Input
             type="number"
-            value={form.valor}
-            onChange={(e) => upd("valor", Number(e.target.value) as never)}
+            value={form.valor === 0 ? "" : form.valor}
+            onChange={(e) => upd("valor", (e.target.value === "" ? 0 : Number(e.target.value)) as never)}
           />
         </FormField>
         <FormField label="MRR (R$)" error={fieldErr("mrr")} hint="Receita recorrente mensal, quando aplicável">
@@ -408,18 +434,24 @@ export function ContratoForm({ initial, onSubmit, onCancel, submitting }: Contra
         </FormField>
       </FormSection>
 
-      <FormSection number={4} title="Assinatura (informações)">
-        <FormField label="Status da assinatura">
-          <Select
-            value={form.assinaturaStatus}
-            onChange={(e) => upd("assinaturaStatus", e.target.value as never)}
-          >
-            <option value="PENDENTE">Pendente</option>
-            <option value="ASSINADO">Assinado</option>
-            <option value="NAO_APLICAVEL">Não aplicável</option>
-          </Select>
-        </FormField>
-      </FormSection>
+      {/*
+        Só no mock: a API não recebe status de assinatura no POST/PUT. No modo real a assinatura
+        é registrada por "Alterar Status" (POST /assinar) e aparece no detalhe do contrato.
+      */}
+      {API_MODE === "mock" && (
+        <FormSection number={4} title="Assinatura (informações)">
+          <FormField label="Status da assinatura">
+            <Select
+              value={form.assinaturaStatus}
+              onChange={(e) => upd("assinaturaStatus", e.target.value as never)}
+            >
+              <option value="PENDENTE">Pendente</option>
+              <option value="ASSINADO">Assinado</option>
+              <option value="NAO_APLICAVEL">Não aplicável</option>
+            </Select>
+          </FormField>
+        </FormSection>
+      )}
 
       {!isEdit && (
         <RecaptchaCheckbox

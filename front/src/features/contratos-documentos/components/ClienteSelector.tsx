@@ -9,13 +9,15 @@ interface ClienteSelectorProps {
   value: Cliente | null;
   onChange: (cliente: Cliente | null) => void;
   required?: boolean;
+  /** Na edição a API não permite trocar a empresa: o campo só mostra o cliente atual. */
+  disabled?: boolean;
 }
 
 /**
  * Seletor de cliente inline (combobox pesquisável).
  * Evita empilhamento de modais (o formulário já está em um modal).
  */
-export function ClienteSelector({ value, onChange, required }: ClienteSelectorProps) {
+export function ClienteSelector({ value, onChange, required, disabled }: ClienteSelectorProps) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [results, setResults] = useState<Cliente[]>([]);
@@ -73,14 +75,17 @@ export function ClienteSelector({ value, onChange, required }: ClienteSelectorPr
               setSearch(e.target.value);
               setOpen(true);
             }}
-            onFocus={() => setOpen(true)}
+            onFocus={() => {
+              if (!disabled) setOpen(true);
+            }}
+            disabled={disabled}
             placeholder="Buscar cliente por nome ou documento..."
             className="pl-9"
             aria-label="Selecionar cliente"
             required={required}
           />
         </div>
-        {value && (
+        {value && !disabled && (
           <button
             type="button"
             onClick={() => {

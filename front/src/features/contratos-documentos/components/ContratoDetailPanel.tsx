@@ -8,7 +8,7 @@ import { ContratoHistory } from "@/features/contratos-documentos/components/Cont
 import { contratos, documentos } from "@/services";
 import { API_MODE } from "@/services";
 import { formatBRL, formatDate } from "@/lib/format";
-import { canTransition, getAvailableStatuses } from "@/lib/status";
+import { canTransition, getAvailableStatuses, podeEditar } from "@/lib/status";
 import {
   getErrorMessage,
   StatusContrato,
@@ -171,9 +171,11 @@ export function ContratoDetailPanel({ contrato, onClose, onUpdated }: ContratoDe
             }}>
               <ArrowRightLeft className="h-3 w-3" /> Alterar Status
             </Button>
-            <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
-              <Pencil className="h-3 w-3" /> Editar
-            </Button>
+            {podeEditar(current.status, API_MODE === "real") && (
+              <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
+                <Pencil className="h-3 w-3" /> Editar
+              </Button>
+            )}
             <button
               onClick={onClose}
               className="rounded-lg p-1.5 text-brand-300 hover:bg-brand-800 hover:text-white"

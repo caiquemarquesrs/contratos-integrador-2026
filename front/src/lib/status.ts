@@ -21,6 +21,12 @@ export function canTransition(
   return true;
 }
 
+/** A API só aceita edição em RASCUNHO e EM_APROVACAO (EdicaoContrato, pendência 12). */
+export function podeEditar(status: StatusContrato, real = false): boolean {
+  if (!real) return true;
+  return status === StatusContrato.RASCUNHO || status === StatusContrato.EM_APROVACAO;
+}
+
 /**
  * Lista de status disponíveis para seleção ao alterar o status de um contrato.
  * Exclui o status atual (não faz sentido alterar para o mesmo).

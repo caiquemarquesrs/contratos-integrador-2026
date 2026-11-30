@@ -194,6 +194,7 @@ export function ContratoForm({ initial, onSubmit, onCancel, submitting }: Contra
     if (API_MODE === "real" && !form.servicos.some((s) => s.nome.trim()))
       e.servicos = "Informe ao menos um serviço contratado.";
     if (!form.dataInicio) e.dataInicio = "Data de início é obrigatória.";
+    if (API_MODE === "real" && !(form.valor > 0)) e.valor = "Informe o valor mensal.";
     if (form.valor < 0) e.valor = "O valor não pode ser negativo.";
     if (form.mrr !== undefined && form.mrr !== null && Number(form.mrr) < 0)
       e.mrr = "O MRR não pode ser negativo.";

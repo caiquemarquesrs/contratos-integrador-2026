@@ -120,6 +120,38 @@ class DocumentosTest extends BaseIntegracao {
     }
 
     @Test
+    void nomeInformadoSemExtensaoHerdaADoArquivoNoDownload() throws Exception {
+        UUID tenant = UUID.randomUUID();
+        String contrato = criarContrato(tenant);
+
+        String corpo = mvc.perform(multipart(CONTRATOS + "/" + contrato + "/documentos")
+                        .file(pdf("scan 001.PDF", 10))
+                        .param("nome", "Contrato assinado")
+                        .with(usuario(tenant, CRIAR)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.nome").value("Contrato assinado.PDF"))
+                .andReturn().getResponse().getContentAsString();
+        String id = JsonPath.read(corpo, "$.data.id");
+
+        mvc.perform(get(DOCUMENTOS + "/" + id + "/download").with(usuario(tenant, VER)))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Disposition", containsString("Contrato%20assinado.PDF")));
+    }
+
+    @Test
+    void nomeInformadoComExtensaoPropriaNaoGanhaOutra() throws Exception {
+        UUID tenant = UUID.randomUUID();
+        String contrato = criarContrato(tenant);
+
+        mvc.perform(multipart(CONTRATOS + "/" + contrato + "/documentos")
+                        .file(pdf("scan.pdf", 10))
+                        .param("nome", "Aditivo.docx")
+                        .with(usuario(tenant, CRIAR)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.nome").value("Aditivo.docx"));
+    }
+
+    @Test
     void tipoNaoInformadoViraBinarioGenerico() throws Exception {
         UUID tenant = UUID.randomUUID();
         String contrato = criarContrato(tenant);

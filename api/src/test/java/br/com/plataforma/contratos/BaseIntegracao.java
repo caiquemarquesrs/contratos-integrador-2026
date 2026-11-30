@@ -18,6 +18,7 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import br.com.plataforma.contratos.crm.ClienteCrm;
+import br.com.plataforma.contratos.identity.ClienteIdentity;
 import br.com.plataforma.contratos.captcha.RecaptchaVerifier;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.testcontainers.containers.PostgreSQLContainer;
@@ -52,6 +53,10 @@ public abstract class BaseIntegracao {
     /** O CRM de verdade não existe no CI: nos testes ele é falso e, por padrão, "não respondeu". */
     @MockitoBean
     protected ClienteCrm crm;
+
+    /** O identity de verdade também não existe no CI: por padrão, o nome do responsável "não respondeu". */
+    @MockitoBean
+    protected ClienteIdentity identity;
 
     @MockitoBean
     protected RecaptchaVerifier recaptcha;

@@ -44,7 +44,8 @@ export interface Cliente {
 export interface ServicoContratado {
   id: string;
   nome: string;
-  valor?: number;
+  valor?: number; // valor total do serviço (quantidade × unitário)
+  quantidade?: number; // preservada da API na edição
 }
 
 // --- Modelo de contrato -----------------------------------------------------
@@ -52,6 +53,8 @@ export interface ModeloContrato {
   id: string;
   nome: string;
   descricao?: string;
+  conteudo?: string;
+  criadoEm?: string;
 }
 
 // --- Documento --------------------------------------------------------------
@@ -68,6 +71,7 @@ export interface Documento {
   enviadoEm: string; // ISO
   atualizadoEm?: string; // ISO
   responsavel?: string;
+  contratoNumero?: string; // preenchido na listagem geral de documentos
 }
 
 // --- Histórico --------------------------------------------------------------

@@ -40,6 +40,14 @@ public class DocumentoController {
         this.servico = servico;
     }
 
+    /** Documentos de todos os contratos (tela Documentos). Quem não vê documentos não vê esta lista. */
+    @GetMapping("/documentos")
+    @PreAuthorize("hasAuthority('contratos.documento.ver')")
+    public Resposta<Pagina<DocumentoDto>> listarTodos(@RequestParam(defaultValue = "0") int pagina,
+                                                      @RequestParam(defaultValue = "20") int tamanho) {
+        return Resposta.ok(servico.listarTodos(Math.max(pagina, 0), Math.clamp(tamanho, 1, 100)));
+    }
+
     @GetMapping("/contratos/{id}/documentos")
     @PreAuthorize("hasAuthority('contratos.documento.ver')")
     public Resposta<Pagina<DocumentoDto>> listar(@PathVariable UUID id,

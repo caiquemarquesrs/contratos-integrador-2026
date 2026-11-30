@@ -21,7 +21,7 @@ interface ContratoFormProps {
 }
 
 type FormState = Omit<ContratoCreateInput, "servicos"> & {
-  servicos: { nome: string; valor?: string }[];
+  servicos: { nome: string; valor?: string; quantidade?: number }[];
 };
 
 const RENOVACAO_OPTIONS = [
@@ -44,13 +44,21 @@ const REAJUSTE_OPTIONS_REAL = REAJUSTE_OPTIONS.filter((o) =>
   ["IPCA", "IGPM", "INPC", "NAO_HA"].includes(o.value),
 );
 
+/** Data de hoje no fuso local, no formato AAAA-MM-DD (toISOString usaria UTC). */
+function dataDeHojeLocal(): string {
+  const d = new Date();
+  const mes = String(d.getMonth() + 1).padStart(2, "0");
+  const dia = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${mes}-${dia}`;
+}
+
 function emptyForm(): FormState {
   return {
     numero: "",
     clienteId: "",
     valor: 0,
     mrr: undefined,
-    dataInicio: new Date().toISOString().slice(0, 10),
+    dataInicio: dataDeHojeLocal(),
     vigenciaMeses: undefined,
     renovacao: "AUTOMATICA",
     reajuste: "IPCA",
@@ -60,7 +68,8 @@ function emptyForm(): FormState {
     responsavel: "",
     assinaturaStatus: "PENDENTE",
     modeloId: "",
-    status: StatusContrato.RASCUNHO,
+    // No modo real a API cria o contrato em Em Aprovação, e o campo fica desabilitado.
+    status: API_MODE === "real" ? StatusContrato.EM_APROVACAO : StatusContrato.RASCUNHO,
     servicos: [{ nome: "", valor: "" }],
   };
 }
@@ -75,6 +84,7 @@ function toInput(state: FormState): ContratoCreateInput {
         id: `svc_${Date.now()}_${i}`,
         nome: s.nome.trim(),
         valor: s.valor ? Number(s.valor) : undefined,
+        quantidade: s.quantidade,
       })),
     valor: Number(state.valor) || 0,
     mrr: state.mrr !== undefined && state.mrr !== null ? Number(state.mrr) : undefined,
@@ -101,7 +111,8 @@ export function ContratoForm({ initial, onSubmit, onCancel, submitting }: Contra
     return {
       numero: initial.numero,
       clienteId: initial.clienteId,
-      valor: initial.valor ?? 0,
+      // Real: a API devolve valorMensal; "valor" só existe no mock.
+      valor: initial.valorMensal ?? initial.valor ?? 0,
       mrr: initial.mrr,
       dataInicio: initial.dataInicio.slice(0, 10),
       vigenciaMeses: initial.vigenciaMeses,
@@ -116,7 +127,7 @@ export function ContratoForm({ initial, onSubmit, onCancel, submitting }: Contra
       status: initial.status,
       servicos:
         initial.servicos.length > 0
-          ? initial.servicos.map((s) => ({ nome: s.nome, valor: s.valor?.toString() ?? "" }))
+          ? initial.servicos.map((s) => ({ nome: s.nome, valor: s.valor?.toString() ?? "", quantidade: s.quantidade }))
           : [{ nome: "", valor: "" }],
     };
   });
@@ -185,6 +196,7 @@ export function ContratoForm({ initial, onSubmit, onCancel, submitting }: Contra
     if (API_MODE === "real" && !form.servicos.some((s) => s.nome.trim()))
       e.servicos = "Informe ao menos um serviço contratado.";
     if (!form.dataInicio) e.dataInicio = "Data de início é obrigatória.";
+    if (API_MODE === "real" && !(form.valor > 0)) e.valor = "Informe o valor mensal.";
     if (form.valor < 0) e.valor = "O valor não pode ser negativo.";
     if (form.mrr !== undefined && form.mrr !== null && Number(form.mrr) < 0)
       e.mrr = "O MRR não pode ser negativo.";
@@ -223,11 +235,6 @@ export function ContratoForm({ initial, onSubmit, onCancel, submitting }: Contra
 
   return (
     <div className="space-y-2">
-      {API_MODE === "real" && isEdit && (
-        <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
-          A edição ainda não está habilitada no modo real. Nenhum dado será gravado.
-        </div>
-      )}
       <FormSection number={1} title="Identificação">
         <FormField
           label="Número do contrato"
@@ -244,7 +251,7 @@ export function ContratoForm({ initial, onSubmit, onCancel, submitting }: Contra
         </FormField>
         <FormField
           label="Status"
-          hint={API_MODE === "real" && !isEdit ? "Novos contratos começam em Rascunho." : undefined}
+          hint={API_MODE === "real" && !isEdit ? "Novos contratos começam em Em Aprovação." : undefined}
         >
           <Select
             value={form.status}
@@ -296,19 +303,21 @@ export function ContratoForm({ initial, onSubmit, onCancel, submitting }: Contra
         <div className="md:col-span-2 space-y-2">
           {form.servicos.map((s, i) => (
             <div key={i} className="flex gap-2">
-              <Input
-                value={s.nome}
-                onChange={(e) => updServico(i, "nome", e.target.value)}
-                placeholder="Nome do serviço"
-                className="flex-1"
-              />
-              <Input
-                value={s.valor}
-                onChange={(e) => updServico(i, "valor", e.target.value)}
-                placeholder="Valor (R$)"
-                type="number"
-                className="w-32"
-              />
+              <div className="min-w-0 flex-1">
+                <Input
+                  value={s.nome}
+                  onChange={(e) => updServico(i, "nome", e.target.value)}
+                  placeholder="Nome do serviço"
+                />
+              </div>
+              <div className="w-32 shrink-0">
+                <Input
+                  value={s.valor}
+                  onChange={(e) => updServico(i, "valor", e.target.value)}
+                  placeholder="Valor (R$)"
+                  type="number"
+                />
+              </div>
               <Button
                 type="button"
                 variant="outline"
@@ -327,7 +336,7 @@ export function ContratoForm({ initial, onSubmit, onCancel, submitting }: Contra
             <p className="text-sm text-red-600">{fieldErr("servicos")}</p>
           )}
         </div>
-        <FormField label="Valor total (R$)" required error={fieldErr("valor")}>
+        <FormField label={API_MODE === "real" ? "Valor mensal (R$)" : "Valor total (R$)"} required error={fieldErr("valor")}>
           <Input
             type="number"
             value={form.valor}
@@ -431,7 +440,7 @@ export function ContratoForm({ initial, onSubmit, onCancel, submitting }: Contra
         <Button
           onClick={handleSubmit}
           loading={submitting}
-          disabled={submitting || (isEdit && API_MODE === "real") || (!isEdit && !recaptchaToken)}
+          disabled={submitting || (!isEdit && !recaptchaToken)}
         >
           {isEdit ? "Salvar alterações" : "Criar contrato"}
         </Button>
@@ -454,7 +463,7 @@ export function ContratoForm({ initial, onSubmit, onCancel, submitting }: Contra
           </>
         }
       >
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-texto-2">
           Existem alterações não salvas neste formulário. Deseja realmente descartá-las?
         </p>
       </Modal>

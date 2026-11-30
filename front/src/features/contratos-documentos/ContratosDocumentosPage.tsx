@@ -21,6 +21,7 @@ import { resetDB } from "@/services/mock/db";
 import { setForceErrors, getForceErrors } from "@/services/mock/helpers";
 import { useDebounce } from "@/hooks/useDebounce";
 import { navegar } from "@/plataforma/rotas";
+import { temPermissao } from "@/lib/permissoes";
 import { notificarCasca } from "@/plataforma/sessao";
 import {
   StatusContrato,
@@ -172,7 +173,7 @@ export function ContratosDocumentosPage({ contratoId }: { contratoId?: string })
   };
 
   return (
-    <div className="flex flex-col bg-gray-50">
+    <div className="flex flex-col bg-superficie-2">
       <PageHeader
         title="Contratos e Documentos"
         description={`${total} contrato(s) encontrado(s)`}
@@ -182,9 +183,11 @@ export function ContratosDocumentosPage({ contratoId }: { contratoId?: string })
             <RotateCcw className="h-3 w-3" /> Resetar dados
           </Button>
         )}
-        <Button size="sm" onClick={() => setShowForm(true)}>
-          <Plus className="h-3 w-3" /> Novo Contrato
-        </Button>
+        {temPermissao("contratos.contrato.criar") && (
+          <Button size="sm" onClick={() => setShowForm(true)}>
+            <Plus className="h-3 w-3" /> Novo Contrato
+          </Button>
+        )}
       </PageHeader>
 
       {API_MODE === "mock" && (
@@ -270,7 +273,7 @@ export function ContratosDocumentosPage({ contratoId }: { contratoId?: string })
       )}
 
       {/* Sem rolagem interna: a página cresce e a casca ajusta a altura do iframe (modulo:altura) */}
-      <div className="bg-white">
+      <div className="bg-superficie">
         {error ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">
             <AlertCircle className="h-12 w-12 text-red-400" />
@@ -282,7 +285,7 @@ export function ContratosDocumentosPage({ contratoId }: { contratoId?: string })
         ) : loading ? (
           <div className="space-y-2 p-5">
             {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="h-12 animate-pulse rounded bg-gray-100" />
+              <div key={i} className="h-12 animate-pulse rounded bg-superficie-2" />
             ))}
           </div>
         ) : items.length === 0 ? (

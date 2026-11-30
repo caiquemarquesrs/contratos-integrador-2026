@@ -16,4 +16,8 @@ public interface DocumentoRepositorio extends JpaRepository<Documento, UUID> {
 
     @Query("select d from Documento d where d.contratoId = :contratoId")
     Page<Documento> doContrato(UUID contratoId, Pageable pagina);
+
+    /** Documentos de todos os contratos do tenant (tela Documentos). Ordenação vem do Pageable. */
+    @Query("select d from Documento d")
+    Page<Documento> todos(Pageable pagina);
 }

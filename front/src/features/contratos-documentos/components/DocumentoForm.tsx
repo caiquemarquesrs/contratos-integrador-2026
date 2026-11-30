@@ -99,10 +99,10 @@ export function DocumentoForm({ contratoId, onCancel, onSuccess }: DocumentoForm
             ref={fileRef}
             type="file"
             onChange={handleFile}
-            className="block w-full text-sm text-gray-500 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-100 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-brand-800 hover:file:bg-brand-200"
+            className="block w-full text-sm text-texto-2 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-100 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-brand-800 hover:file:bg-brand-200"
           />
           {arquivoNome && (
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1 text-xs text-texto-2">
               {arquivoNome} ({((arquivoTamanho ?? 0) / 1024).toFixed(1)} KB)
             </p>
           )}

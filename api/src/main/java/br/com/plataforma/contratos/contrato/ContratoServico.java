@@ -53,7 +53,7 @@ public class ContratoServico {
         Contrato contrato = Contrato.novo(proximoNumero(), corpo.empresaId(), empresaNome, corpo.origem(),
                 corpo.origemModuloId(), corpo.dados(), usuario);
         Contrato salvo = contratos.save(contrato);
-        historico.registrar(salvo.getId(), "status", null, StatusContrato.RASCUNHO.name(), usuario);
+        historico.registrar(salvo.getId(), "status", null, salvo.getStatus().name(), usuario);
         return ContratoDto.de(salvo);
     }
 

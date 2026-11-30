@@ -161,7 +161,7 @@ class IntegracaoTest extends BaseIntegracao {
                 .andExpect(jsonPath("$.data.id").value(criado.id()))
                 .andExpect(jsonPath("$.data.numero").value(criado.numero()))
                 .andExpect(jsonPath("$.data.empresaNome").value("Centinela Digital Ltda"))
-                .andExpect(jsonPath("$.data.status").value("RASCUNHO"))
+                .andExpect(jsonPath("$.data.status").value("EM_APROVACAO"))
                 .andExpect(jsonPath("$.data.valorMensal").value(1500.00))
                 .andExpect(jsonPath("$.data.vigenciaFimPrevista").value("2027-01-15"))
                 .andExpect(jsonPath("$.data.tenantId").doesNotExist())

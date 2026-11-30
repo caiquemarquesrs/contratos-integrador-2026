@@ -136,7 +136,7 @@ export function RecaptchaCheckbox({ onTokenChange }: RecaptchaCheckboxProps) {
   return (
     <div className="space-y-1">
       {siteKey && <div ref={containerRef} />}
-      <p className="text-xs text-gray-500" role="status" aria-live="polite">
+      <p className="text-xs text-texto-2" role="status" aria-live="polite">
         {statusText[status]}
       </p>
       {status === "error" && siteKey && (

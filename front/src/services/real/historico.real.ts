@@ -9,6 +9,7 @@ interface ApiHistorico {
   valorAnterior: string | null;
   valorNovo: string | null;
   usuarioId: string;
+  usuarioNome?: string | null;
   ocorridoEm: string;
 }
 
@@ -22,7 +23,7 @@ export const historicoReal: HistoricoService = {
         id: event.id,
         contratoId: event.contratoId,
         dataHora: event.ocorridoEm,
-        usuario: "",
+        usuario: event.usuarioNome ?? "",
         usuarioId: event.usuarioId,
         acao: `Campo ${event.campo} alterado`,
         campoAlterado: event.campo,

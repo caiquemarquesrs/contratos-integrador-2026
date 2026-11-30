@@ -24,10 +24,10 @@ const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary:
     "bg-brand-800 text-white shadow-sm hover:bg-brand-700 focus-visible:outline-brand-700",
   secondary:
-    "bg-slate-100 text-slate-700 shadow-sm hover:bg-slate-200 focus-visible:outline-slate-400",
+    "bg-superficie-2 text-texto shadow-sm hover:bg-borda focus-visible:outline-slate-400",
   outline:
-    "border border-slate-300 bg-white text-slate-700 shadow-sm hover:bg-slate-50 focus-visible:outline-slate-400",
-  ghost: "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+    "border border-borda-forte bg-superficie text-texto shadow-sm hover:bg-superficie-2 focus-visible:outline-slate-400",
+  ghost: "text-texto-2 hover:bg-superficie-2 hover:text-titulo",
   danger:
     "bg-red-600 text-white shadow-sm hover:bg-red-700 focus-visible:outline-red-500",
 };
@@ -74,7 +74,7 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
   ({ className = "", ...props }, ref) => (
     <input
       ref={ref}
-      className={`h-10 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 transition-colors focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 ${className}`}
+      className={`h-10 w-full rounded-xl border border-borda-forte bg-superficie px-3.5 text-sm text-titulo shadow-sm placeholder:text-texto-3 transition-colors focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:cursor-not-allowed disabled:bg-superficie-2 disabled:text-texto-2 ${className}`}
       {...props}
     />
   )
@@ -90,7 +90,7 @@ export const Select = forwardRef<
 >(({ className = "", children, ...props }, ref) => (
   <select
     ref={ref}
-    className={`h-10 w-full appearance-none rounded-xl border border-slate-300 bg-white bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%236b7280%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E')] bg-[length:16px] bg-[right_0.75rem_center] bg-no-repeat px-3.5 pr-9 text-sm text-slate-900 shadow-sm transition-colors focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:cursor-not-allowed disabled:bg-slate-50 ${className}`}
+    className={`h-10 w-full appearance-none rounded-xl border border-borda-forte bg-superficie bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%236b7280%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E')] bg-[length:16px] bg-[right_0.75rem_center] bg-no-repeat px-3.5 pr-9 text-sm text-titulo shadow-sm transition-colors focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:cursor-not-allowed disabled:bg-superficie-2 ${className}`}
     {...props}
   >
     {children}
@@ -107,7 +107,7 @@ export const Textarea = forwardRef<
 >(({ className = "", ...props }, ref) => (
   <textarea
     ref={ref}
-    className={`w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 transition-colors focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:cursor-not-allowed disabled:bg-slate-50 ${className}`}
+    className={`w-full rounded-xl border border-borda-forte bg-superficie px-3.5 py-2.5 text-sm text-titulo shadow-sm placeholder:text-texto-3 transition-colors focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:cursor-not-allowed disabled:bg-superficie-2 ${className}`}
     {...props}
   />
 ));
@@ -132,7 +132,7 @@ const BADGE_VARIANTS: Record<BadgeVariant, string> = {
   blue: "bg-blue-50 text-blue-700",
   indigo: "bg-indigo-50 text-indigo-700",
   yellow: "bg-yellow-50 text-yellow-800",
-  gray: "bg-gray-100 text-gray-600",
+  gray: "bg-superficie-2 text-texto-2",
   purple: "bg-purple-50 text-purple-700",
   orange: "bg-orange-50 text-orange-700",
 };
@@ -254,19 +254,19 @@ export function Modal({
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        className={`relative z-10 flex max-h-[90vh] w-full ${MODAL_SIZES[size]} flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_24px_60px_rgba(15,23,42,0.18)]`}
+        className={`relative z-10 flex max-h-[90vh] w-full ${MODAL_SIZES[size]} flex-col overflow-hidden rounded-2xl border border-borda bg-superficie shadow-[0_24px_60px_rgba(15,23,42,0.18)]`}
       >
         {!noPad && (title || subtitle) && (
-          <div className="flex items-start justify-between border-b border-slate-200 bg-slate-50/80 px-5 py-4">
+          <div className="flex items-start justify-between border-b border-borda bg-superficie-2/80 px-5 py-4">
             <div>
-              {title && <h2 className="text-lg font-bold text-slate-900">{title}</h2>}
+              {title && <h2 className="text-lg font-bold text-titulo">{title}</h2>}
               {subtitle && (
-                <p className="mt-0.5 text-sm text-slate-500">{subtitle}</p>
+                <p className="mt-0.5 text-sm text-texto-2">{subtitle}</p>
               )}
             </div>
             <button
               onClick={onClose}
-              className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-700"
+              className="rounded-lg p-1.5 text-texto-3 transition-colors hover:bg-borda hover:text-texto"
               aria-label="Fechar"
             >
               <X className="h-5 w-5" />
@@ -277,7 +277,7 @@ export function Modal({
           {children}
         </div>
         {footer && (
-          <div className="flex justify-end gap-2 border-t border-gray-100 px-6 py-4">
+          <div className="flex justify-end gap-2 border-t border-borda px-6 py-4">
             {footer}
           </div>
         )}
@@ -299,8 +299,8 @@ export function FormSection({
   children: ReactNode;
 }) {
   return (
-    <section className="mb-5 rounded-2xl border border-slate-200 bg-slate-50/60 p-4 shadow-sm">
-      <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700">
+    <section className="mb-5 rounded-2xl border border-borda bg-superficie-2/60 p-4 shadow-sm">
+      <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-texto">
         {number != null && (
           <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-800">
             {number}
@@ -330,12 +330,12 @@ export function FormField({
 }) {
   return (
     <div className={colSpan === 2 ? "md:col-span-2" : ""}>
-      <label className="mb-1.5 block text-sm font-medium text-slate-700">
+      <label className="mb-1.5 block text-sm font-medium text-texto">
         {label}
         {required && <span className="ml-0.5 text-red-500">*</span>}
       </label>
       {children}
-      {hint && !error && <p className="mt-1 text-xs text-slate-400">{hint}</p>}
+      {hint && !error && <p className="mt-1 text-xs text-texto-3">{hint}</p>}
       {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
     </div>
   );
@@ -357,7 +357,7 @@ export function SearchBar({
 }) {
   return (
     <div className={`relative ${className}`}>
-      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-texto-3" />
       <Input
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -381,7 +381,7 @@ export function ViewToggle({
   options: { value: string; label: string }[];
 }) {
   return (
-    <div className="inline-flex rounded-lg border border-gray-200 bg-gray-50 p-0.5">
+    <div className="inline-flex rounded-lg border border-borda bg-superficie-2 p-0.5">
       {options.map((opt) => (
         <button
           key={opt.value}
@@ -389,7 +389,7 @@ export function ViewToggle({
           className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
             view === opt.value
               ? "bg-brand-950 text-white shadow-sm"
-              : "text-gray-500 hover:bg-gray-100"
+              : "text-texto-2 hover:bg-superficie-2"
           }`}
         >
           {opt.label}
@@ -416,8 +416,8 @@ export function Pagination({
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   if (total === 0) return null;
   return (
-    <div className="flex items-center justify-between border-t border-slate-200 bg-white px-5 py-3">
-      <p className="text-xs text-slate-500">
+    <div className="flex items-center justify-between border-t border-borda bg-superficie px-5 py-3">
+      <p className="text-xs text-texto-2">
         Exibindo {Math.min((page - 1) * pageSize + 1, total)}–
         {Math.min(page * pageSize, total)} de {total}
       </p>
@@ -425,18 +425,18 @@ export function Pagination({
         <button
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
-          className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex h-8 w-8 items-center justify-center rounded-lg text-texto-2 transition-colors hover:bg-superficie-2 hover:text-texto disabled:cursor-not-allowed disabled:opacity-40"
           aria-label="Página anterior"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
-        <span className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-sm font-medium text-slate-700">
+        <span className="rounded-lg border border-borda bg-superficie-2 px-2.5 py-1 text-sm font-medium text-texto">
           {page} / {totalPages}
         </span>
         <button
           onClick={() => onPageChange(page + 1)}
           disabled={page >= totalPages}
-          className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex h-8 w-8 items-center justify-center rounded-lg text-texto-2 transition-colors hover:bg-superficie-2 hover:text-texto disabled:cursor-not-allowed disabled:opacity-40"
           aria-label="Próxima página"
         >
           <ChevronRight className="h-4 w-4" />
@@ -451,7 +451,7 @@ export function Pagination({
 // ============================================================================
 export function FilterBar({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`flex flex-wrap items-center gap-3 border-b border-slate-200 bg-white px-5 py-3 ${className}`}>
+    <div className={`flex flex-wrap items-center gap-3 border-b border-borda bg-superficie px-5 py-3 ${className}`}>
       {children}
     </div>
   );
@@ -498,10 +498,10 @@ export function DetailField({
 }) {
   return (
     <div className={colSpan === 2 ? "md:col-span-2" : ""}>
-      <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
+      <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-texto-2">
         {label}
       </dt>
-      <dd className="mt-1.5 text-sm text-slate-800">{children ?? value ?? "—"}</dd>
+      <dd className="mt-1.5 text-sm text-texto">{children ?? value ?? "—"}</dd>
     </div>
   );
 }
@@ -516,8 +516,8 @@ export function DetailSection({
   children: ReactNode;
 }) {
   return (
-    <section className="mb-5 rounded-2xl border border-slate-200 bg-slate-50/60 p-4 shadow-sm">
-      <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700">
+    <section className="mb-5 rounded-2xl border border-borda bg-superficie-2/60 p-4 shadow-sm">
+      <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-texto">
         {number != null && (
           <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-800">
             {number}
@@ -553,14 +553,14 @@ export function Stepper({
                   ? "bg-brand-700 text-white"
                   : i === current
                     ? "bg-brand-950 text-white"
-                    : "bg-gray-200 text-gray-500"
+                    : "bg-borda text-texto-2"
               }`}
             >
               {i + 1}
             </span>
             <span
               className={`text-xs font-medium ${
-                i <= current ? "text-gray-900" : "text-gray-400"
+                i <= current ? "text-titulo" : "text-texto-3"
               }`}
             >
               {step}
@@ -569,7 +569,7 @@ export function Stepper({
           {i < steps.length - 1 && (
             <span
               className={`h-0.5 flex-1 ${
-                i < current ? "bg-brand-700" : "bg-gray-200"
+                i < current ? "bg-brand-700" : "bg-borda"
               }`}
             />
           )}

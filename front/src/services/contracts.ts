@@ -30,6 +30,7 @@ export interface ContratosService {
 
 export interface DocumentosService {
   listarPorContrato(contratoId: string): Promise<Documento[]>;
+  listarTodos(pagina: number, tamanho: number): Promise<{ items: Documento[]; total: number }>;
   adicionar(input: DocumentoCreateInput): Promise<Documento>;
   excluir(id: string): Promise<void>;
   baixar(id: string): Promise<void>;
@@ -44,8 +45,15 @@ export interface HistoricoService {
   listarPorContrato(contratoId: string): Promise<HistoricoEvento[]>;
 }
 
+export interface NovoModeloInput {
+  nome: string;
+  descricao?: string;
+  conteudo: string;
+}
+
 export interface ModelosService {
   listar(): Promise<ModeloContrato[]>;
+  criar(input: NovoModeloInput): Promise<ModeloContrato>;
 }
 
 export interface Services {

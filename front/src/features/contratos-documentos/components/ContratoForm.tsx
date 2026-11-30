@@ -461,7 +461,7 @@ export function ContratoForm({ initial, onSubmit, onCancel, submitting }: Contra
           </>
         }
       >
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-texto-2">
           Existem alterações não salvas neste formulário. Deseja realmente descartá-las?
         </p>
       </Modal>

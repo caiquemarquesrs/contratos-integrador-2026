@@ -151,7 +151,7 @@ export function ContratoDetailPanel({ contrato, onClose, onUpdated }: ContratoDe
   }
 
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-white">
+    <div className="flex h-full flex-col overflow-hidden bg-superficie">
       {/* Header colorido */}
       <div className="bg-brand-950 px-5 pb-3 pt-5 text-white shrink-0">
         <div className="flex items-start justify-between">
@@ -188,7 +188,7 @@ export function ContratoDetailPanel({ contrato, onClose, onUpdated }: ContratoDe
       </div>
 
       {/* Tabs */}
-      <div className="flex shrink-0 overflow-x-auto border-b border-gray-100 bg-white">
+      <div className="flex shrink-0 overflow-x-auto border-b border-borda bg-superficie">
         {tabs.map((t) => (
           <button
             key={t.key}
@@ -196,7 +196,7 @@ export function ContratoDetailPanel({ contrato, onClose, onUpdated }: ContratoDe
             className={`whitespace-nowrap border-b-2 px-4 py-2.5 text-xs font-semibold transition-colors ${
               tab === t.key
                 ? "border-brand-700 text-brand-800"
-                : "border-transparent text-gray-500 hover:text-gray-700"
+                : "border-transparent text-texto-2 hover:text-texto"
             }`}
           >
             {t.label}
@@ -277,19 +277,19 @@ export function ContratoDetailPanel({ contrato, onClose, onUpdated }: ContratoDe
             {docsError ? (
               <p className="text-sm text-red-600">{docsError}</p>
             ) : docsLoading ? (
-              <p className="text-sm text-gray-400">Carregando documentos...</p>
+              <p className="text-sm text-texto-3">Carregando documentos...</p>
             ) : docs.length === 0 ? (
               <div className="py-12 text-center">
-                <FileText className="mx-auto h-10 w-10 text-gray-300" />
-                <p className="mt-2 text-sm text-gray-500">Nenhum documento associado.</p>
+                <FileText className="mx-auto h-10 w-10 text-texto-3" />
+                <p className="mt-2 text-sm text-texto-2">Nenhum documento associado.</p>
               </div>
             ) : (
-              <ul className="divide-y divide-gray-100 rounded-lg border border-gray-100">
+              <ul className="divide-y divide-borda rounded-lg border border-borda">
                 {docs.map((d) => (
                   <li key={d.id} className="flex items-center justify-between px-4 py-3">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-gray-900">{d.nome}</p>
-                      <p className="text-xs text-gray-400">
+                      <p className="truncate text-sm font-medium text-titulo">{d.nome}</p>
+                      <p className="text-xs text-texto-3">
                         {d.tipo} · enviado em {formatDate(d.enviadoEm)}
                       </p>
                     </div>
@@ -359,7 +359,7 @@ export function ContratoDetailPanel({ contrato, onClose, onUpdated }: ContratoDe
           </>
         }
       >
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-texto-2">
           Esta ação não pode ser desfeita. O documento será removido do contrato.
         </p>
         {documentError && <p className="mt-2 text-sm text-red-600">{documentError}</p>}
@@ -390,17 +390,17 @@ export function ContratoDetailPanel({ contrato, onClose, onUpdated }: ContratoDe
                 </p>
               </div>
             ) : null}
-            <div className="space-y-1 text-sm text-gray-600">
-              <p><span className="font-medium text-gray-700">Nome:</span> {downloadInfo.nome}</p>
-              <p><span className="font-medium text-gray-700">Tipo:</span> {downloadInfo.tipo}</p>
+            <div className="space-y-1 text-sm text-texto-2">
+              <p><span className="font-medium text-texto">Nome:</span> {downloadInfo.nome}</p>
+              <p><span className="font-medium text-texto">Tipo:</span> {downloadInfo.tipo}</p>
               {downloadInfo.arquivoNome && (
-                <p><span className="font-medium text-gray-700">Arquivo:</span> {downloadInfo.arquivoNome}</p>
+                <p><span className="font-medium text-texto">Arquivo:</span> {downloadInfo.arquivoNome}</p>
               )}
               {downloadInfo.arquivoTamanho != null && (
-                <p><span className="font-medium text-gray-700">Tamanho:</span> {(downloadInfo.arquivoTamanho / 1024).toFixed(1)} KB</p>
+                <p><span className="font-medium text-texto">Tamanho:</span> {(downloadInfo.arquivoTamanho / 1024).toFixed(1)} KB</p>
               )}
               {downloadInfo.arquivoTipo && (
-                <p><span className="font-medium text-gray-700">MIME:</span> {downloadInfo.arquivoTipo}</p>
+                <p><span className="font-medium text-texto">MIME:</span> {downloadInfo.arquivoTipo}</p>
               )}
             </div>
           </div>
@@ -426,12 +426,12 @@ export function ContratoDetailPanel({ contrato, onClose, onUpdated }: ContratoDe
         }
       >
         <div className="space-y-4">
-          <div className="flex items-center gap-3 rounded-lg bg-gray-50 p-3">
-            <span className="text-sm text-gray-500">Status atual:</span>
+          <div className="flex items-center gap-3 rounded-lg bg-superficie-2 p-3">
+            <span className="text-sm text-texto-2">Status atual:</span>
             <ContratoStatusBadge status={current.status} />
           </div>
           {getAvailableStatuses(current.status, API_MODE === "real").length > 0 ? <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700">
+            <label className="mb-1.5 block text-sm font-medium text-texto">
               Novo status
             </label>
             <Select
@@ -453,7 +453,7 @@ export function ContratoDetailPanel({ contrato, onClose, onUpdated }: ContratoDe
               {statusError}
             </p>
           )}
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-texto-3">
             A alteração será registrada no histórico do contrato.
           </p>
         </div>

@@ -50,9 +50,9 @@ function Rotas() {
 function Aviso({ titulo, texto }: { titulo: string; texto: string }) {
   return (
     <main className="flex flex-col items-center px-6 py-16 text-center">
-      <FileText className="h-10 w-10 text-slate-300" />
-      <h1 className="mt-3 text-lg font-bold text-slate-900">{titulo}</h1>
-      <p className="mt-1 max-w-md text-sm text-slate-500">{texto}</p>
+      <FileText className="h-10 w-10 text-texto-3" />
+      <h1 className="mt-3 text-lg font-bold text-titulo">{titulo}</h1>
+      <p className="mt-1 max-w-md text-sm text-texto-2">{texto}</p>
       <Button variant="outline" size="sm" className="mt-4" onClick={() => navegar(ROTA_INICIAL)}>
         Ir para Contratos
       </Button>
@@ -68,7 +68,7 @@ function AguardandoSessao() {
   }, []);
 
   return (
-    <main className="flex flex-col items-center px-6 py-16 text-center text-sm text-slate-500" aria-live="polite">
+    <main className="flex flex-col items-center px-6 py-16 text-center text-sm text-texto-2" aria-live="polite">
       {demorou ? (
         <>
           <AlertCircle className="h-8 w-8 text-amber-500" />
@@ -105,13 +105,13 @@ function EntradaDeTeste() {
   }
 
   const campo =
-    "h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none focus:border-brand-700 focus:ring-2 focus:ring-brand-700/20";
+    "h-9 rounded-lg border border-borda-forte bg-superficie px-3 text-sm outline-none focus:border-brand-700 focus:ring-2 focus:ring-brand-700/20";
 
   return (
     <main className="mx-auto max-w-sm p-6">
-      <p className="font-mono text-xs uppercase tracking-widest text-slate-500">Modo direto · desenvolvimento</p>
-      <h1 className="mt-2 text-xl font-bold text-slate-900">Entrar com usuário de teste</h1>
-      <p className="mt-1 text-sm text-slate-500">
+      <p className="font-mono text-xs uppercase tracking-widest text-texto-2">Modo direto · desenvolvimento</p>
+      <h1 className="mt-2 text-xl font-bold text-titulo">Entrar com usuário de teste</h1>
+      <p className="mt-1 text-sm text-texto-2">
         Dentro da plataforma este passo não existe: a casca entrega a sessão.
       </p>
       <form onSubmit={entrar} className="mt-6 grid gap-3">

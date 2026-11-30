@@ -75,14 +75,14 @@ export function ModelosPage() {
 
       {error && <div role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</div>}
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-hidden rounded-xl border border-borda bg-superficie">
         {loading ? (
-          <p className="p-6 text-sm text-slate-500">Carregando modelos...</p>
+          <p className="p-6 text-sm text-texto-2">Carregando modelos...</p>
         ) : items.length === 0 ? (
-          <p className="p-6 text-sm text-slate-500">Nenhum modelo cadastrado.</p>
+          <p className="p-6 text-sm text-texto-2">Nenhum modelo cadastrado.</p>
         ) : (
           <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+            <thead className="bg-superficie-2 text-left text-xs uppercase tracking-wide text-texto-2">
               <tr>
                 <th className="px-4 py-3">Nome</th>
                 <th className="px-4 py-3">Descrição</th>
@@ -94,11 +94,11 @@ export function ModelosPage() {
                 <tr
                   key={m.id}
                   onClick={() => setSelecionado(m)}
-                  className="cursor-pointer border-t border-slate-100 hover:bg-slate-50"
+                  className="cursor-pointer border-t border-borda hover:bg-superficie-2"
                 >
-                  <td className="px-4 py-3 font-medium text-slate-900">{m.nome}</td>
-                  <td className="px-4 py-3 text-slate-600">{m.descricao || "—"}</td>
-                  <td className="px-4 py-3 text-slate-600">{formatDate(m.criadoEm)}</td>
+                  <td className="px-4 py-3 font-medium text-titulo">{m.nome}</td>
+                  <td className="px-4 py-3 text-texto-2">{m.descricao || "—"}</td>
+                  <td className="px-4 py-3 text-texto-2">{formatDate(m.criadoEm)}</td>
                 </tr>
               ))}
             </tbody>
@@ -113,7 +113,7 @@ export function ModelosPage() {
         subtitle={selecionado?.descricao}
         size="lg"
       >
-        <pre className="whitespace-pre-wrap rounded-lg bg-slate-50 p-4 text-sm text-slate-800">
+        <pre className="whitespace-pre-wrap rounded-lg bg-superficie-2 p-4 text-sm text-texto">
           {selecionado?.conteudo || "Este modelo não tem conteúdo."}
         </pre>
       </Modal>

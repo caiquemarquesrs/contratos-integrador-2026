@@ -66,7 +66,7 @@ export function ClienteSelector({ value, onChange, required }: ClienteSelectorPr
     <div ref={containerRef} className="relative">
       <div className="flex gap-2">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-texto-3" />
           <Input
             value={open ? search : value?.nome ?? ""}
             onChange={(e) => {
@@ -87,7 +87,7 @@ export function ClienteSelector({ value, onChange, required }: ClienteSelectorPr
               onChange(null);
               setSearch("");
             }}
-            className="rounded-lg border border-gray-300 px-2 text-gray-500 hover:bg-gray-50"
+            className="rounded-lg border border-borda-forte px-2 text-texto-2 hover:bg-superficie-2"
             aria-label="Limpar cliente"
           >
             <X className="h-4 w-4" />
@@ -96,15 +96,15 @@ export function ClienteSelector({ value, onChange, required }: ClienteSelectorPr
       </div>
 
       {open && (
-        <div className="absolute z-30 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg">
+        <div className="absolute z-30 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-borda bg-superficie shadow-lg">
           {loading && (
-            <p className="px-3 py-2 text-sm text-gray-400">Buscando...</p>
+            <p className="px-3 py-2 text-sm text-texto-3">Buscando...</p>
           )}
           {!loading && loadError && (
             <p className="px-3 py-2 text-sm text-red-600">{loadError}</p>
           )}
           {!loading && !loadError && results.length === 0 && (
-            <p className="px-3 py-2 text-sm text-gray-400">Nenhum cliente encontrado.</p>
+            <p className="px-3 py-2 text-sm text-texto-3">Nenhum cliente encontrado.</p>
           )}
           {!loading &&
             !loadError &&
@@ -119,8 +119,8 @@ export function ClienteSelector({ value, onChange, required }: ClienteSelectorPr
                 }}
                 className="flex w-full items-center justify-between px-3 py-2 text-left hover:bg-brand-50"
               >
-                <span className="text-sm font-medium text-gray-900">{c.nome}</span>
-                <span className="text-xs text-gray-400">
+                <span className="text-sm font-medium text-titulo">{c.nome}</span>
+                <span className="text-xs text-texto-3">
                   {c.tipo === "JURIDICA" ? formatCNPJ(c.documento) : formatCPF(c.documento)}
                 </span>
               </button>
@@ -129,7 +129,7 @@ export function ClienteSelector({ value, onChange, required }: ClienteSelectorPr
       )}
 
       {value && (
-        <p className="mt-1 text-xs text-gray-500">
+        <p className="mt-1 text-xs text-texto-2">
           {docLabel}
           {value.cidade ? ` · ${[value.cidade, value.uf].filter(Boolean).join("/")}` : ""}
         </p>

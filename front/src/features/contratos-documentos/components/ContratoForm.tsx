@@ -68,7 +68,8 @@ function emptyForm(): FormState {
     responsavel: "",
     assinaturaStatus: "PENDENTE",
     modeloId: "",
-    status: StatusContrato.RASCUNHO,
+    // No modo real a API cria o contrato em Em Aprovação, e o campo fica desabilitado.
+    status: API_MODE === "real" ? StatusContrato.EM_APROVACAO : StatusContrato.RASCUNHO,
     servicos: [{ nome: "", valor: "" }],
   };
 }

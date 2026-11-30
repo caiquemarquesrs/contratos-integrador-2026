@@ -37,6 +37,20 @@ public class DocumentoServico {
         this.armazenamento = armazenamento;
     }
 
+    /** Documentos de todos os contratos, com o número do contrato de cada um (uma consulta extra, em lote). */
+    @Transactional(readOnly = true)
+    public Pagina<DocumentoDto> listarTodos(int pagina, int tamanho) {
+        PageRequest pedido = PageRequest.of(pagina, tamanho,
+                Sort.by(Sort.Order.desc("criadoEm"), Sort.Order.asc("id")));
+        var page = documentos.todos(pedido);
+        java.util.Set<UUID> ids = page.getContent().stream().map(d -> d.getContratoId())
+                .collect(java.util.stream.Collectors.toSet());
+        java.util.Map<UUID, String> numeros = ids.isEmpty() ? java.util.Map.of()
+                : contratos.buscarPorIds(ids).stream().collect(java.util.stream.Collectors.toMap(
+                        c -> c.getId(), c -> c.getNumero(), (a, b) -> a));
+        return Pagina.de(page, d -> DocumentoDto.de(d).comContratoNumero(numeros.get(d.getContratoId())));
+    }
+
     @Transactional(readOnly = true)
     public Pagina<DocumentoDto> listar(UUID contratoId, int pagina, int tamanho) {
         exigirContrato(contratoId);

@@ -11,12 +11,14 @@ interface ApiDocumento {
   urlDownload: string;
   criadoEm: string;
   criadoPor: string;
+  contratoNumero?: string | null;
 }
 
 function fromApi(document: ApiDocumento): Documento {
   return {
     id: document.id,
     contratoId: document.contratoId,
+    contratoNumero: document.contratoNumero ?? undefined,
     nome: document.nome,
     tipo: document.tipoArquivo,
     arquivoTamanho: document.tamanhoBytes,
@@ -32,6 +34,12 @@ export const documentosReal: DocumentosService = {
       `/contratos/contratos/${encodeURIComponent(contratoId)}/documentos`,
     );
     return documents.map(fromApi);
+  },
+  async listarTodos(pagina, tamanho) {
+    const page = await http.get<{ itens: ApiDocumento[]; total: number }>(
+      `/contratos/documentos?pagina=${pagina - 1}&tamanho=${tamanho}`,
+    );
+    return { items: page.itens.map(fromApi), total: page.total };
   },
   async adicionar(input) {
     if (!input.arquivo) {

@@ -9,6 +9,15 @@ export const documentosMock: DocumentosService = {
     return delay(all);
   },
 
+  async listarTodos(pagina, tamanho) {
+    const store = db();
+    const todos = store.documentos
+      .map((d) => ({ ...d, contratoNumero: store.contratos.find((c) => c.id === d.contratoId)?.numero }))
+      .sort((a, b) => b.enviadoEm.localeCompare(a.enviadoEm));
+    const inicio = (pagina - 1) * tamanho;
+    return delay({ items: todos.slice(inicio, inicio + tamanho), total: todos.length });
+  },
+
   async adicionar(input: DocumentoCreateInput) {
     const store = db();
     const now = nowISO();

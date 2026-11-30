@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react
 import { AlertCircle, FileText } from "lucide-react";
 import { ContratosDocumentosPage } from "@/features/contratos-documentos/ContratosDocumentosPage";
 import { ModelosPage } from "@/features/contratos-documentos/ModelosPage";
+import { DocumentosPage } from "@/features/contratos-documentos/DocumentosPage";
 import { Button } from "@/components/ui";
 import { API_MODE } from "@/services";
 import { entrarComUsuarioDeTeste } from "@/plataforma/api";
@@ -37,12 +38,7 @@ function Rotas() {
     return <ModelosPage />;
   }
   if (partes.length === 1 && partes[0] === "documentos") {
-    return (
-      <Aviso
-        titulo="Documentos"
-        texto="Esta seção ainda não tem tela própria neste módulo. Os documentos de cada contrato ficam nos detalhes do contrato."
-      />
-    );
+    return <DocumentosPage />;
   }
   return <Aviso titulo="Página não encontrada" texto={`A rota ${rota} não existe no módulo Contratos.`} />;
 }

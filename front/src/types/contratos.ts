@@ -70,6 +70,7 @@ export interface Documento {
   enviadoEm: string; // ISO
   atualizadoEm?: string; // ISO
   responsavel?: string;
+  contratoNumero?: string; // preenchido na listagem geral de documentos
 }
 
 // --- Histórico --------------------------------------------------------------

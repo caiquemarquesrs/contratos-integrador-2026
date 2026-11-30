@@ -28,6 +28,13 @@ export function formatBRL(value: number | null | undefined): string {
   return BRL_FORMATTER.format(value);
 }
 
+/** Tamanho de arquivo legível: 18 B, 2,4 KB, 1,1 MB. */
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1).replace(".", ",")} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`;
+}
+
 /** Data sem hora ("2026-11-28") é data de calendário: parseia no fuso local, não em UTC. */
 function parseDataLocal(value: string | Date): Date {
   if (value instanceof Date) return value;

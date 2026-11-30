@@ -131,7 +131,7 @@ export function ClienteSelector({ value, onChange, required }: ClienteSelectorPr
       {value && (
         <p className="mt-1 text-xs text-gray-500">
           {docLabel}
-          {value.cidade ? ` · ${value.cidade}/${value.uf}` : ""}
+          {value.cidade ? ` · ${[value.cidade, value.uf].filter(Boolean).join("/")}` : ""}
         </p>
       )}
     </div>

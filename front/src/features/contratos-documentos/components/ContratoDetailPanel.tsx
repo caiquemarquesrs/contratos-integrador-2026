@@ -162,7 +162,12 @@ export function ContratoDetailPanel({ contrato, onClose, onUpdated }: ContratoDe
           </div>
           <div className="flex items-center gap-2">
             <ContratoStatusBadge status={current.status} />
-            <Button variant="secondary" size="sm" onClick={() => { setNovoStatus(current.status); setStatusError(""); setShowStatusModal(true); }}>
+            <Button variant="secondary" size="sm" onClick={() => {
+              // O seletor só oferece as transições possíveis: o valor inicial precisa ser uma delas.
+              setNovoStatus(getAvailableStatuses(current.status, API_MODE === "real")[0] ?? current.status);
+              setStatusError("");
+              setShowStatusModal(true);
+            }}>
               <ArrowRightLeft className="h-3 w-3" /> Alterar Status
             </Button>
             <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>

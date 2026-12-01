@@ -52,6 +52,8 @@ export const contratosMock: ContratosService = {
     const cliente = store.clientes.find((cl) => cl.id === input.clienteId);
     const contrato: Contrato = {
       ...input,
+      // Na criação o número não vem do formulário: o simulador gera um.
+      numero: input.numero || `CT-${new Date().getFullYear()}-${String(Date.now()).slice(-5)}`,
       id: generateId("ct"),
       clienteNome: cliente?.nome,
       criadoEm: now,

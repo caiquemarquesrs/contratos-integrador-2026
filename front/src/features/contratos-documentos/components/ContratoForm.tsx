@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Button, FormField, FormSection, Input, Select, Modal } from "@/components/ui";
 import { ClienteSelector } from "@/features/contratos-documentos/components/ClienteSelector";
 import { RecaptchaCheckbox } from "@/features/contratos-documentos/components/RecaptchaCheckbox";
 import { API_MODE, clientes, modelos } from "@/services";
+import { aoMudarSessao, sessaoAtual } from "@/plataforma/sessao";
 import { getErrorMessage, isApiError } from "@/types/contratos";
 import {
   StatusContrato,
@@ -144,6 +145,8 @@ export function ContratoForm({ initial, onSubmit, onCancel, submitting }: Contra
   const [submitError, setSubmitError] = useState("");
 
   const isEdit = !!initial;
+  // Nome do usuário logado, reativo à sessão entregue pela casca.
+  const usuarioLogado = useSyncExternalStore(aoMudarSessao, sessaoAtual)?.usuario;
 
   // Estado inicial serializado para comparação de dirty
   const initialSnapshot = useMemo(() => JSON.stringify(form), []);
@@ -190,7 +193,6 @@ export function ContratoForm({ initial, onSubmit, onCancel, submitting }: Contra
   const validate = (): boolean => {
     const e: Record<string, string> = {};
     // No modo real, a API gera o número e registra o usuário logado como responsável.
-    if (API_MODE === "mock" && !form.numero.trim()) e.numero = "Número do contrato é obrigatório.";
     if (!form.clienteId) e.clienteId = "Selecione um cliente.";
     if (API_MODE === "mock" && !form.responsavel.trim()) e.responsavel = "Responsável é obrigatório.";
     if (API_MODE === "real" && !form.servicos.some((s) => s.nome.trim()))
@@ -233,44 +235,41 @@ export function ContratoForm({ initial, onSubmit, onCancel, submitting }: Contra
   const fieldErr = (key: keyof FormState): string | undefined =>
     errors[key as string] || serverErrors[key as string];
 
+  // Campo Modelo: fica em outra posição na criação e na edição (ver a seção Identificação).
+  const modeloField = (
+    <FormField label="Modelo de contrato" error={modelosError}>
+      <Select value={form.modeloId} onChange={(e) => upd("modeloId", e.target.value)}>
+        <option value="">Nenhum</option>
+        {modelosList.map((m) => (
+          <option key={m.id} value={m.id}>{m.nome}</option>
+        ))}
+      </Select>
+    </FormField>
+  );
+
   return (
     <div className="space-y-2">
-      <FormSection number={1} title="Identificação">
+      {/*
+        Criação: Cliente em cima, e Responsável | Modelo | Status na mesma linha.
+        Edição: Número | Modelo, depois Cliente, e Responsável | Status.
+      */}
+      <FormSection number={1} title="Identificação" columns={isEdit ? 2 : 3}>
+        {isEdit && (
+          <FormField label="Número do contrato">
+            <Input
+              value={form.numero}
+              onChange={(e) => upd("numero", e.target.value)}
+              disabled={API_MODE === "real"}
+            />
+          </FormField>
+        )}
+        {isEdit && modeloField}
         <FormField
-          label="Número do contrato"
-          required={API_MODE === "mock"}
-          error={fieldErr("numero")}
-          hint={API_MODE === "real" ? "Gerado automaticamente pela API ao salvar." : undefined}
+          label="Cliente"
+          required
+          error={fieldErr("clienteId") || clienteError}
+          colSpan={isEdit ? 2 : 3}
         >
-          <Input
-            value={API_MODE === "real" && !isEdit ? "" : form.numero}
-            onChange={(e) => upd("numero", e.target.value)}
-            placeholder={API_MODE === "real" ? "Automático" : "Ex.: CT-2026-001"}
-            disabled={API_MODE === "real"}
-          />
-        </FormField>
-        <FormField
-          label="Status"
-          hint={
-            API_MODE === "real"
-              ? isEdit
-                ? "Para mudar o status, use “Alterar Status” no detalhe do contrato."
-                : "Novos contratos começam em Em Aprovação."
-              : undefined
-          }
-        >
-          {/* A API não altera status pelo PUT: no modo real ele só muda por aprovar/assinar. */}
-          <Select
-            value={form.status}
-            onChange={(e) => upd("status", e.target.value as StatusContrato)}
-            disabled={API_MODE === "real"}
-          >
-            {Object.values(StatusContrato).map((s) => (
-              <option key={s} value={s}>{STATUS_LABELS[s]}</option>
-            ))}
-          </Select>
-        </FormField>
-        <FormField label="Cliente" required error={fieldErr("clienteId") || clienteError} colSpan={2}>
           <ClienteSelector
             value={cliente}
             onChange={(c) => {
@@ -286,20 +285,14 @@ export function ContratoForm({ initial, onSubmit, onCancel, submitting }: Contra
           label="Responsável"
           required={API_MODE === "mock"}
           error={fieldErr("responsavel")}
-          hint={
-            API_MODE === "real"
-              ? isEdit
-                ? "O responsável não muda na edição."
-                : "Registrado como o usuário logado."
-              : undefined
-          }
+          hint={API_MODE === "real" && isEdit ? "O responsável não muda na edição." : undefined}
         >
           <Input
             value={
               API_MODE === "real"
                 ? isEdit
                   ? form.responsavel || "Responsável atual"
-                  : "Usuário logado"
+                  : usuarioLogado?.nome ?? ""
                 : form.responsavel
             }
             onChange={(e) => upd("responsavel", e.target.value)}
@@ -307,14 +300,23 @@ export function ContratoForm({ initial, onSubmit, onCancel, submitting }: Contra
             disabled={API_MODE === "real"}
           />
         </FormField>
-        <FormField label="Modelo de contrato" error={modelosError}>
+        {!isEdit && modeloField}
+        <FormField
+          label="Status"
+          hint={
+            API_MODE === "real" && isEdit
+              ? "Para mudar o status, use “Alterar Status” no detalhe do contrato."
+              : undefined
+          }
+        >
+          {/* A API não altera status pelo PUT: no modo real ele só muda por aprovar/assinar. */}
           <Select
-            value={form.modeloId}
-            onChange={(e) => upd("modeloId", e.target.value)}
+            value={form.status}
+            onChange={(e) => upd("status", e.target.value as StatusContrato)}
+            disabled={API_MODE === "real"}
           >
-            <option value="">Nenhum</option>
-            {modelosList.map((m) => (
-              <option key={m.id} value={m.id}>{m.nome}</option>
+            {Object.values(StatusContrato).map((s) => (
+              <option key={s} value={s}>{STATUS_LABELS[s]}</option>
             ))}
           </Select>
         </FormField>

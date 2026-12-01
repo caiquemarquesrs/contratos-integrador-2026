@@ -83,4 +83,25 @@ export const documentosReal: DocumentosService = {
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 0);
   },
+  async visualizar(id) {
+    // A guia é aberta de forma síncrona, no clique, para o navegador não bloqueá-la como pop-up.
+    const janela = window.open("", "_blank");
+    if (!janela) {
+      throw {
+        code: "POPUP_BLOQUEADO",
+        message: "O navegador bloqueou a nova guia. Permita pop-ups para este site e tente de novo.",
+      };
+    }
+    try {
+      const { blob } = await http.baixar(
+        `/contratos/documentos/${encodeURIComponent(id)}/download`,
+      );
+      const url = URL.createObjectURL(blob);
+      janela.location.href = url;
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (error) {
+      janela.close();
+      throw error;
+    }
+  },
 };

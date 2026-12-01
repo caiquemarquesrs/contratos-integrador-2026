@@ -50,4 +50,11 @@ export const documentosMock: DocumentosService = {
       message: "O modo simulado armazena apenas os metadados do documento.",
     };
   },
+
+  async visualizar() {
+    throw {
+      code: "MOCK_DOWNLOAD_UNAVAILABLE",
+      message: "O modo simulado armazena apenas os metadados do documento.",
+    };
+  },
 };

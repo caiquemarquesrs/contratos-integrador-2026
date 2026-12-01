@@ -34,6 +34,7 @@ export interface DocumentosService {
   adicionar(input: DocumentoCreateInput): Promise<Documento>;
   excluir(id: string): Promise<void>;
   baixar(id: string): Promise<void>;
+  visualizar(id: string): Promise<void>;
 }
 
 export interface ClientesService {

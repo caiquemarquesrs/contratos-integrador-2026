@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Download } from "lucide-react";
+import { Download, Eye } from "lucide-react";
 import { Button, PageHeader, Pagination } from "@/components/ui";
 import { documentos } from "@/services";
 import { formatDate, formatBytes } from "@/lib/format";
@@ -16,6 +16,7 @@ export function DocumentosPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [baixando, setBaixando] = useState<string | null>(null);
+  const [visualizando, setVisualizando] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -48,6 +49,18 @@ export function DocumentosPage() {
       setError(getErrorMessage(e, "Não foi possível baixar o documento."));
     } finally {
       setBaixando(null);
+    }
+  };
+
+  const visualizar = async (id: string) => {
+    setVisualizando(id);
+    setError("");
+    try {
+      await documentos.visualizar(id);
+    } catch (e) {
+      setError(getErrorMessage(e, "Não foi possível abrir o documento."));
+    } finally {
+      setVisualizando(null);
     }
   };
 
@@ -89,15 +102,26 @@ export function DocumentosPage() {
                   <td className="px-4 py-3 text-texto-2">{d.arquivoTamanho ? formatBytes(d.arquivoTamanho) : "—"}</td>
                   <td className="px-4 py-3 text-texto-2">{formatDate(d.enviadoEm)}</td>
                   <td className="px-4 py-3 text-right">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => baixar(d.id)}
-                      loading={baixando === d.id}
-                      aria-label={`Baixar ${d.nome}`}
-                    >
-                      <Download className="mr-1 h-3 w-3" /> Baixar
-                    </Button>
+                    <div className="flex justify-end gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => visualizar(d.id)}
+                        loading={visualizando === d.id}
+                        aria-label={`Visualizar documento ${d.nome}`}
+                      >
+                        <Eye className="mr-1 h-3 w-3" /> Visualizar documento
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => baixar(d.id)}
+                        loading={baixando === d.id}
+                        aria-label={`Baixar ${d.nome}`}
+                      >
+                        <Download className="mr-1 h-3 w-3" /> Baixar
+                      </Button>
+                    </div>
                   </td>
                 </tr>
               ))}

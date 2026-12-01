@@ -292,10 +292,12 @@ export function Modal({
 export function FormSection({
   number,
   title,
+  columns = 2,
   children,
 }: {
   number?: number;
   title: string;
+  columns?: 2 | 3;
   children: ReactNode;
 }) {
   return (
@@ -308,7 +310,11 @@ export function FormSection({
         )}
         {title}
       </h3>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">{children}</div>
+      <div
+        className={`grid grid-cols-1 gap-4 ${columns === 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}
+      >
+        {children}
+      </div>
     </section>
   );
 }
@@ -323,13 +329,14 @@ export function FormField({
 }: {
   label: string;
   required?: boolean;
-  colSpan?: 1 | 2;
+  colSpan?: 1 | 2 | 3;
   error?: string;
   hint?: string;
   children: ReactNode;
 }) {
+  const spanClass = colSpan === 3 ? "md:col-span-3" : colSpan === 2 ? "md:col-span-2" : "";
   return (
-    <div className={colSpan === 2 ? "md:col-span-2" : ""}>
+    <div className={spanClass}>
       <label className="mb-1.5 block text-sm font-medium text-texto">
         {label}
         {required && <span className="ml-0.5 text-red-500">*</span>}
